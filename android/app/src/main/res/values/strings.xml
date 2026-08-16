@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">OnlyMe Call 0.5</string>
+    <string name="url_hint">Server URL (ws://LAN-IP:7880)</string>
+    <string name="token_hint">Access token</string>
+    <string name="connect">Connect</string>
+    <string name="disconnect">Disconnect</string>
+    <string name="status_idle">Idle</string>
+    <string name="url_label">LiveKit server URL</string>
+    <string name="token_label">LiveKit access token</string>
+    <string name="status_label">Connection status</string>
+</resources>
