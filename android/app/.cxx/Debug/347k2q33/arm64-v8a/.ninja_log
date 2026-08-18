@@ -1,0 +1,14 @@
+# ninja log v5
+27	855	8086708100941494	CMakeFiles/rnnoise_jni.dir/rnnoise/src/rnn.c.o	203f6a65d449cfde
+73	930	8086708101765680	CMakeFiles/rnnoise_jni.dir/rnnoise_jni.c.o	6b01f108a7667937
+125	961	8086708102104476	CMakeFiles/rnnoise_jni.dir/rnnoise/src/celt_lpc.c.o	e3bef554ab6a18b1
+274	1048	8086708103079383	CMakeFiles/rnnoise_jni.dir/rnnoise/src/parse_lpcnet_weights.c.o	b17c83110086c3c
+3	1423	8086708107039454	CMakeFiles/rnnoise_jni.dir/rnnoise/src/pitch.c.o	97f1d510c86263ae
+861	1440	8086708107115680	CMakeFiles/rnnoise_jni.dir/rnnoise/src/rnnoise_tables.c.o	886595db54f394
+104	1696	8086708109781987	CMakeFiles/rnnoise_jni.dir/rnnoise/src/denoise.c.o	1ec45e662ecb2a48
+49	1992	8086708112640301	CMakeFiles/rnnoise_jni.dir/rnnoise/src/kiss_fft.c.o	caab2168f57077ec
+207	29131	8086708383455162	CMakeFiles/rnnoise_jni.dir/rnnoise/src/rnnoise_data.c.o	8a4980fea6b9727a
+12	1308	8086711319452239	CMakeFiles/rnnoise_jni.dir/rnnoise/src/nnet.c.o	add2b024ccf6c0e5
+38	2113	8086711327441473	CMakeFiles/rnnoise_jni.dir/rnnoise/src/nnet_default.c.o	be8e1b27a1cf12b8
+2114	2479	8086711330851553	C:/Users/Manav/Downloads/OnlyMe/android/app/build/intermediates/cxx/Debug/347k2q33/obj/arm64-v8a/librnnoise_jni.so	a48164ed378cc969
+9	463	8086712441830195	C:/Users/Manav/Downloads/OnlyMe/android/app/build/intermediates/cxx/Debug/347k2q33/obj/arm64-v8a/librnnoise_jni.so	a48164ed378cc969

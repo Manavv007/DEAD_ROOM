@@ -11,7 +11,19 @@ android/*.iml
 local.properties          # machine-specific sdk.dir
 
 # --- Vendored toolchain (re-downloadable, ~275 MB) ---
-tools/
+tools/gradle-8.13/
+tools/cmdline-stage/
+tools/rnnoise-stage/
+tools/rnnoise-model/
+tools/*.zip
+tools/*.tar.gz
+tools/*.log
+tools/*.done
+
+# --- RNNoise trained weights: ~76 MB of generated C, fetched on demand ---
+# Run tools/fetch-rnnoise-model.ps1 to restore these.
+android/app/src/main/cpp/rnnoise/src/rnnoise_data.c
+android/app/src/main/cpp/rnnoise/src/rnnoise_data.h
 
 # --- LiveKit dev server (re-downloadable binary, ~54 MB) + its logs ---
 server/livekit-server.exe

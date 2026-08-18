@@ -6,6 +6,7 @@ plugins {
 android {
     namespace = "com.onlyme.call"
     compileSdk = 35
+    ndkVersion = "27.3.13750724"
 
     defaultConfig {
         applicationId = "com.onlyme.call"
@@ -13,6 +14,20 @@ android {
         targetSdk = 35
         versionCode = 1
         versionName = "0.5"
+
+        // Dev-time choice: both test handsets are arm64, and rnnoise_data.c is
+        // ~76 MB of weight tables, so building a single ABI roughly halves the
+        // native build. Add armeabi-v7a before shipping to older 32-bit devices.
+        ndk {
+            abiFilters += listOf("arm64-v8a")
+        }
+    }
+
+    externalNativeBuild {
+        cmake {
+            path = file("src/main/cpp/CMakeLists.txt")
+            version = "3.22.1"
+        }
     }
 
     buildFeatures {

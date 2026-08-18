@@ -63,6 +63,14 @@
             android:minHeight="48dp"
             android:text="@string/disconnect" />
 
+        <Button
+            android:id="@+id/btnToggleAi"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:minHeight="48dp"
+            android:text="@string/ai_on" />
+
         <TextView
             android:id="@+id/labelStatus"
             android:layout_width="match_parent"

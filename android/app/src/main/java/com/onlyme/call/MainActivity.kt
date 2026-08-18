@@ -8,11 +8,15 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.lifecycleScope
+import com.onlyme.call.audio.RnnoiseDenoiser
 import com.onlyme.call.databinding.ActivityMainBinding
 import io.livekit.android.LiveKit
 import io.livekit.android.events.RoomEvent
 import io.livekit.android.events.collect
 import io.livekit.android.room.Room
+import io.livekit.android.room.track.LocalAudioTrack
+import io.livekit.android.room.track.LocalAudioTrackOptions
+import io.livekit.android.room.track.Track
 import kotlinx.coroutines.launch
 
 /**
@@ -31,6 +35,9 @@ class MainActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityMainBinding
     private lateinit var room: Room
+
+    /** RNNoise, running on the outgoing mic stream. Toggleable mid-call. */
+    private val denoiser = RnnoiseDenoiser()
 
     /**
      * Dev-only convenience: remembers the last URL/token so that relaunching the
@@ -71,6 +78,65 @@ class MainActivity : AppCompatActivity() {
             room.disconnect()
             status("Disconnect requested.")
         }
+
+        binding.btnToggleAi.setOnClickListener { toggleAi() }
+        updateAiButton()
+    }
+
+    private fun toggleAi() {
+        denoiser.enabled = !denoiser.enabled
+        updateAiButton()
+        status(
+            if (denoiser.enabled) {
+                "AI noise removal ON  (frames processed so far: ${denoiser.framesProcessed})"
+            } else {
+                "AI noise removal OFF - sending raw mic audio"
+            },
+        )
+        denoiser.bypassReason?.let { status("WARNING: audio is passing through unprocessed - $it") }
+    }
+
+    private fun updateAiButton() {
+        binding.btnToggleAi.setText(if (denoiser.enabled) R.string.ai_on else R.string.ai_off)
+    }
+
+    /**
+     * Attaches RNNoise to the published microphone track. Called both right
+     * after enabling the mic and on LocalTrackPublished, since the publication
+     * may not exist yet at the moment the mic is switched on.
+     */
+    private fun attachDenoiser() {
+        val track = room.localParticipant
+            .getTrackPublication(Track.Source.MICROPHONE)
+            ?.track as? LocalAudioTrack
+
+        if (track == null) {
+            status("Mic track not available yet - RNNoise not attached.")
+            return
+        }
+
+        track.setAudioBufferCallback(denoiser)
+        status("RNNoise attached to outgoing mic audio.")
+
+        // Turn OFF WebRTC's own noise suppressor. Every NS model assumes raw
+        // input, so running WebRTC's on top of RNNoise's output degrades both
+        // and muddies the A/B comparison. AEC and AGC stay on - they solve
+        // different problems and RNNoise does not replace them.
+        track.applyOptions(
+            LocalAudioTrackOptions(
+                noiseSuppression = false,
+                echoCancellation = true,
+                autoGainControl = true,
+                highPassFilter = true,
+                typingNoiseDetection = true,
+            ),
+        ).onSuccess {
+            status("WebRTC noise suppression disabled (avoids double-suppression).")
+        }.onFailure {
+            status("WARNING: could not disable WebRTC NS: ${it.message}")
+        }
+
+        denoiser.bypassReason?.let { status("WARNING: $it") }
     }
 
     private fun ensurePermissionThenConnect() {
@@ -103,10 +169,10 @@ class MainActivity : AppCompatActivity() {
 
             try {
                 room.connect(url, token)
-                // Publish the mic. In Phase 2 the RNNoise model gets injected
-                // upstream of this, via AudioProcessingController.capturePostProcessor.
+                // Publish the mic, then hook RNNoise onto the raw capture path.
                 room.localParticipant.setMicrophoneEnabled(true)
                 status("Microphone published.")
+                attachDenoiser()
             } catch (e: Exception) {
                 status("Connect failed: ${e.message}")
                 binding.btnConnect.isEnabled = true
@@ -135,6 +201,13 @@ class MainActivity : AppCompatActivity() {
             is RoomEvent.TrackSubscribed ->
                 status("Subscribed to remote audio from ${event.participant.identity?.value}")
 
+            is RoomEvent.TrackPublished -> {
+                status("Track published by ${event.participant.identity?.value}")
+                // Safety net: attachDenoiser() is also called right after the
+                // mic is enabled, but the publication may not exist yet then.
+                attachDenoiser()
+            }
+
             else -> status(event::class.simpleName ?: "unknown event")
         }
     }
@@ -152,6 +225,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onDestroy() {
         room.disconnect()
+        denoiser.release()
         super.onDestroy()
     }
 
