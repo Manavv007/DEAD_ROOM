@@ -11,4 +11,5 @@
     <string name="status_label">Connection status</string>
     <string name="ai_on">AI noise removal: ON (tap to compare)</string>
     <string name="ai_off">AI noise removal: OFF (raw mic)</string>
+    <string name="stats">Measure latency (dump WebRTC stats)</string>
 </resources>

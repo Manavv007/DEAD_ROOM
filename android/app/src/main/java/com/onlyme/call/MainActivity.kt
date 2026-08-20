@@ -1,6 +1,7 @@
 package com.onlyme.call
 
 import android.Manifest
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Bundle
 import android.text.method.ScrollingMovementMethod
@@ -17,6 +18,7 @@ import io.livekit.android.room.Room
 import io.livekit.android.room.track.LocalAudioTrack
 import io.livekit.android.room.track.LocalAudioTrackOptions
 import io.livekit.android.room.track.Track
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 /**
@@ -80,7 +82,135 @@ class MainActivity : AppCompatActivity() {
         }
 
         binding.btnToggleAi.setOnClickListener { toggleAi() }
+        binding.btnStats.setOnClickListener { dumpStats() }
         updateAiButton()
+    }
+
+    /**
+     * Reads WebRTC's own stats so latency can be attributed instead of guessed at.
+     *
+     * The number that matters most is the jitter buffer delay: WebRTC sizes that
+     * buffer to survive the worst network jitter it has seen, so on a flaky link
+     * it will deliberately hold hundreds of milliseconds of audio. If that value
+     * is large, the delay is network-induced. If it is small but the call still
+     * feels laggy, the remaining delay is in the device's audio stack (capture +
+     * playout), which is common on budget hardware and cannot be fixed from here.
+     */
+    private fun dumpStats() {
+        lifecycleScope.launch {
+            val remote = room.remoteParticipants.values.firstNotNullOfOrNull { p ->
+                p.getTrackPublication(Track.Source.MICROPHONE)?.track
+            }
+            if (remote == null) {
+                status("No remote audio yet - connect the other phone first.")
+                return@launch
+            }
+
+            // jitterBufferDelay/EmittedCount are CUMULATIVE totals, so dividing
+            // them gives a whole-session average that a bad first few seconds
+            // inflates permanently. Sampling twice and diffing gives the delay
+            // the buffer is actually running right now.
+            status("--- sampling 4s ---")
+            val first = sampleInbound(remote)
+            delay(4000)
+            val second = sampleInbound(remote)
+
+            if (first == null || second == null) {
+                status("stats unavailable")
+                return@launch
+            }
+
+            val emitted = second.emitted - first.emitted
+            if (emitted > 0) {
+                val nowMs = (second.delay - first.delay) / emitted * 1000.0
+                status("JITTER BUFFER NOW: ${nowMs.toInt()} ms  (last 4s)")
+            } else {
+                status("no audio flowing - is the other side talking?")
+            }
+            if (second.emitted > 0) {
+                status("jitter buffer session avg: ${(second.delay / second.emitted * 1000).toInt()} ms")
+            }
+            status("network jitter: ${(second.jitter * 1000).toInt()} ms")
+            status("packets lost: ${second.lost.toInt()} (+${(second.lost - first.lost).toInt()} in window)")
+
+            report("INBOUND detail", remote)
+            room.localParticipant.getTrackPublication(Track.Source.MICROPHONE)?.track?.let {
+                report("OUTBOUND detail", it)
+            }
+
+            status("RNNoise ~10 ms; frames done: ${denoiser.framesProcessed}")
+        }
+    }
+
+    private class InboundSample(
+        val delay: Double,
+        val emitted: Double,
+        val jitter: Double,
+        val lost: Double,
+    )
+
+    private suspend fun sampleInbound(track: Track): InboundSample? {
+        val report = runCatching { track.getRTCStats() }.getOrNull() ?: return null
+        var sample: InboundSample? = null
+        runCatching {
+            report.statsMap.values.forEach { stats ->
+                if (stats.type == "inbound-rtp") {
+                    val m = stats.members
+                    fun num(key: String): Double? = (m[key] as? Number)?.toDouble()
+                    val d = num("jitterBufferDelay")
+                    val e = num("jitterBufferEmittedCount")
+                    if (d != null && e != null) {
+                        sample = InboundSample(d, e, num("jitter") ?: 0.0, num("packetsLost") ?: 0.0)
+                    }
+                }
+            }
+        }
+        return sample
+    }
+
+    private suspend fun report(heading: String, track: Track) {
+        val report = runCatching { track.getRTCStats() }.getOrNull()
+        if (report == null) {
+            status("$heading: stats unavailable")
+            return
+        }
+
+        status(heading)
+        runCatching {
+            report.statsMap.values.forEach { stats ->
+                val m = stats.members
+                fun num(key: String): Double? = (m[key] as? Number)?.toDouble()
+
+                when (stats.type) {
+                    "inbound-rtp" -> {
+                        val delay = num("jitterBufferDelay")
+                        val emitted = num("jitterBufferEmittedCount")
+                        if (delay != null && emitted != null && emitted > 0) {
+                            val ms = delay / emitted * 1000.0
+                            status("  jitter buffer: ${ms.toInt()} ms  <-- receiver buffering")
+                        }
+                        num("jitter")?.let { status("  network jitter: ${(it * 1000).toInt()} ms") }
+                        num("packetsLost")?.let { status("  packets lost: ${it.toInt()}") }
+                        val concealed = num("concealedSamples")
+                        val total = num("totalSamplesReceived")
+                        if (concealed != null && total != null && total > 0) {
+                            val pct = concealed / total * 100.0
+                            status("  concealed (dropout patching): ${"%.2f".format(pct)}%")
+                        }
+                    }
+
+                    "remote-inbound-rtp" ->
+                        num("roundTripTime")?.let {
+                            status("  round trip: ${(it * 1000).toInt()} ms")
+                        }
+
+                    "candidate-pair" ->
+                        num("currentRoundTripTime")?.let {
+                            status("  path round trip: ${(it * 1000).toInt()} ms")
+                        }
+                }
+            }
+        }.onFailure { status("  (could not parse stats: ${it.message})") }
     }
 
     private fun toggleAi() {
@@ -220,6 +350,25 @@ class MainActivity : AppCompatActivity() {
     private fun status(message: String) {
         runOnUiThread {
             binding.tvStatus.append("\n$message")
+        }
+    }
+
+    /**
+     * Handles a re-launch via `adb ... am start --es url ... --es token ...`.
+     * Without this, when the activity is already running Android routes the new
+     * extras here instead of onCreate, so the fields silently keep the old
+     * server address - which is easy to mistake for a connection bug.
+     */
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        intent.getStringExtra("url")?.let {
+            binding.etUrl.setText(it)
+            status("URL updated from intent: $it")
+        }
+        intent.getStringExtra("token")?.let {
+            binding.etToken.setText(it)
+            status("Token updated from intent.")
         }
     }
 

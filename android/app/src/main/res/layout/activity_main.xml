@@ -71,6 +71,14 @@
             android:minHeight="48dp"
             android:text="@string/ai_on" />
 
+        <Button
+            android:id="@+id/btnStats"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:minHeight="48dp"
+            android:text="@string/stats" />
+
         <TextView
             android:id="@+id/labelStatus"
             android:layout_width="match_parent"
