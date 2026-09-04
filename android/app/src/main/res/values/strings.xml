@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">OnlyMe Call 0.5</string>
-    <string name="url_hint">Server URL (ws://LAN-IP:7880)</string>
+    <string name="app_name">OnlyMe Call</string>
+    <string name="url_hint">Server URL (wss://onlyme-manav.duckdns.org)</string>
     <string name="token_hint">Access token</string>
     <string name="connect">Connect</string>
     <string name="disconnect">Disconnect</string>

@@ -1,6 +1,7 @@
 # --- Android / Gradle build output ---
 android/build/
 android/app/build/
+android/app/.cxx/
 android/.gradle/
 android/.idea/
 android/*.iml
@@ -32,6 +33,10 @@ server/*.log
 
 # --- Dev credentials: never commit tokens ---
 server/token-*.txt
+
+# --- SSH keys for the Azure VPS (rotated, never checked in) ---
+*.pem
+**/onlyme*.pem
 
 # --- OS / editor noise ---
 .DS_Store

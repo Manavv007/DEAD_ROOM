@@ -14,12 +14,7 @@
         android:allowBackup="false"
         android:label="@string/app_name"
         android:supportsRtl="true"
-        android:theme="@style/Theme.OnlyMeCall"
-        android:usesCleartextTraffic="true">
-        <!--
-          usesCleartextTraffic is ONLY here because the dev LiveKit server is
-          plain ws:// on the LAN. This must be removed before any real release.
-        -->
+        android:theme="@style/Theme.OnlyMeCall">
 
         <activity
             android:name=".MainActivity"

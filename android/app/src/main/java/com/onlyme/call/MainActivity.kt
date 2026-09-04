@@ -42,12 +42,13 @@ class MainActivity : AppCompatActivity() {
     private val denoiser = RnnoiseDenoiser()
 
     /**
-     * Dev-only convenience: remembers the last URL/token so that relaunching the
-     * app from the launcher (after the phone is unplugged, or after Android kills
-     * the process) doesn't force a 300+ character JWT to be typed by hand.
-     * A real build would never persist a credential this way.
+     * Dev convenience: remembers the last URL/token so that relaunching the app
+     * after Android kills the process doesn't force a 300+ character JWT to be
+     * typed by hand. The URL is harmless to persist; the token is short-lived
+     * (12 h default) so persisting it is acceptable for the dev/testing flow
+     * that this single-screen UI is.
      */
-    private val prefs by lazy { getSharedPreferences("phase05", MODE_PRIVATE) }
+    private val prefs by lazy { getSharedPreferences("onlyme-dev", MODE_PRIVATE) }
 
     private val micPermission =
         registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
@@ -65,8 +66,10 @@ class MainActivity : AppCompatActivity() {
 
         binding.tvStatus.movementMethod = ScrollingMovementMethod()
 
-        // Restore whatever was used last, then let adb extras override it.
-        binding.etUrl.setText(prefs.getString(KEY_URL, "").orEmpty())
+        // Default to the deployed VPS. Empty on first run so the user (or
+        // dev script) can fall back to a LAN server by editing the field.
+        val defaultUrl = if (prefs.getString(KEY_URL, null).isNullOrEmpty()) DEFAULT_URL else ""
+        binding.etUrl.setText(prefs.getString(KEY_URL, defaultUrl).orEmpty())
         binding.etToken.setText(prefs.getString(KEY_TOKEN, "").orEmpty())
 
         // Allow adb to prefill these so a long JWT never has to be typed on a phone.
@@ -381,5 +384,9 @@ class MainActivity : AppCompatActivity() {
     private companion object {
         const val KEY_URL = "url"
         const val KEY_TOKEN = "token"
+
+        // Deployed LiveKit SFU behind Caddy on the Azure VPS.
+        // See server.yaml on the VM and HANDOFF.md "Phase 3 — VPS deployment".
+        const val DEFAULT_URL = "wss://onlyme-manav.duckdns.org"
     }
 }

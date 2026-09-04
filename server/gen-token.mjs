@@ -1,14 +1,22 @@
-// Zero-dependency LiveKit access-token generator for local dev.
+// Zero-dependency LiveKit access-token generator.
 //
 // A LiveKit access token is just a JWT (HS256) signed with the server's API
 // secret, carrying a `video` grant that says which room the bearer may join.
 // Node's built-in crypto is enough, so this needs no npm install.
 //
 // Usage:
+//   LIVEKIT_API_KEY=onlyme \
+//   LIVEKIT_API_SECRET=<paste the secret from /etc/livekit.yaml on the VM> \
 //   node gen-token.mjs <room> <identity> [hoursValid]
-//   node gen-token.mjs phase05 alice
+//   node gen-token.mjs call-room-42 alice
 //
-// Keys must match what the server was started with (see start-server.ps1).
+// For LAN testing against the local --dev server, the devkey/secret defaults
+// below are fine. For the deployed VPS (Phase 3 — Azure + Caddy + DuckDNS),
+// DO NOT ship the real API secret in this file: read it from your shell
+// environment or paste it inline. The deployed secret lives in
+// /etc/livekit.yaml on the VM and rotates there, not here.
+//
+// Keys must match what the server was started with.
 
 import crypto from "node:crypto";
 
