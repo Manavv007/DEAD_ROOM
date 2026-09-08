@@ -1,3 +1,0 @@
-C:/Users/Manav/Downloads/OnlyMe/android/app/.cxx/Debug/347k2q33/arm64-v8a/CMakeFiles/rnnoise_jni.dir
-C:/Users/Manav/Downloads/OnlyMe/android/app/.cxx/Debug/347k2q33/arm64-v8a/CMakeFiles/edit_cache.dir
-C:/Users/Manav/Downloads/OnlyMe/android/app/.cxx/Debug/347k2q33/arm64-v8a/CMakeFiles/rebuild_cache.dir

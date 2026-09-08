@@ -32,11 +32,33 @@ server/LICENSE
 server/*.log
 
 # --- Dev credentials: never commit tokens ---
+# --- Credentials: never commit ---
+# SSH keys for the Azure VM
+*.pem
+**/onlyme*.pem
+# Firebase service-account keys (can send push / act as the project)
+*adminsdk*.json
+*service-account*.json
+onlyme-*-firebase-*.json
+# Firebase app config: contains API keys and OAuth client ids for a live
+# project. Not a secret Google intends to be public, but tied to our specific
+# Firebase project - keep it out of a public repo and fetch fresh from the
+# Firebase console per machine instead. Matches it at the repo root AND under
+# android/app/ (the copy Gradle actually reads), wherever it gets saved.
+google-services.json
+**/google-services.json
+# Minted LiveKit JWTs
 server/token-*.txt
+# Any .env file, anywhere (local server secrets, API keys)
+.env
+**/.env
 
 # --- SSH keys for the Azure VPS (rotated, never checked in) ---
 *.pem
 **/onlyme*.pem
+
+# --- Reference material pulled from external tools, not project source ---
+tools/stitch-ref/
 
 # --- OS / editor noise ---
 .DS_Store

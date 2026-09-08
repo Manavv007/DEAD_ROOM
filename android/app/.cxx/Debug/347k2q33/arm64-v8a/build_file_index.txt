@@ -1,1 +1,0 @@
-C:\Users\Manav\Downloads\OnlyMe\android\app\src\main\cpp\CMakeLists.txt

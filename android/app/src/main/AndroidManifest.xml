@@ -10,6 +10,19 @@
         android:maxSdkVersion="30" />
     <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
 
+    <!-- Required to post the incoming-call notification on Android 13+. Without
+         it the push arrives but nothing is shown, so the phone never rings. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+    <!-- Lets an incoming call take over the screen while the device is locked,
+         which is what makes it feel like a phone call rather than a message.
+         Auto-granted for calling apps; other categories must ask the user. -->
+    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
+
+    <!-- Keeps the ringing notification alive briefly while the app is woken. -->
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <uses-permission android:name="android.permission.VIBRATE" />
+
     <application
         android:allowBackup="false"
         android:label="@string/app_name"
@@ -18,12 +31,46 @@
 
         <activity
             android:name=".MainActivity"
-            android:exported="true">
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:showWhenLocked="true"
+            android:turnScreenOn="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+
+            <!--
+              Invite links. autoVerify makes Android fetch
+              https://onlyme-manav.duckdns.org/.well-known/assetlinks.json and
+              check this app's signing fingerprint against it. When it matches,
+              tapping a link in WhatsApp opens the app directly; without it the
+              user gets a browser or a chooser instead.
+            -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data
+                    android:scheme="https"
+                    android:host="onlyme-manav.duckdns.org"
+                    android:pathPrefix="/i/" />
+            </intent-filter>
         </activity>
+
+        <!-- Receives high-priority data messages and rings. -->
+        <service
+            android:name=".push.CallMessagingService"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.google.firebase.MESSAGING_EVENT" />
+            </intent-filter>
+        </service>
+
+        <!-- Handles Decline straight from the notification. -->
+        <receiver
+            android:name=".push.CallActionReceiver"
+            android:exported="false" />
     </application>
 
 </manifest>

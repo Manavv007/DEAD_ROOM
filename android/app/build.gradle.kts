@@ -1,6 +1,9 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
+    id("com.google.gms.google-services")
 }
 
 android {
@@ -32,6 +35,7 @@ android {
 
     buildFeatures {
         viewBinding = true
+        buildConfig = true
     }
 
     buildTypes {
@@ -61,4 +65,24 @@ dependencies {
 
     implementation("androidx.appcompat:appcompat:1.7.0")
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.8.7")
+
+    // --- Auth ---------------------------------------------------------------
+    // Firebase Auth turns a Google sign-in into a short-lived ID token that our
+    // backend verifies against Google's public keys. This is what makes the
+    // user's identity trustworthy server-side, so the backend never has to
+    // believe an identity claimed in a request body.
+    implementation(platform("com.google.firebase:firebase-bom:33.7.0"))
+    implementation("com.google.firebase:firebase-auth")
+
+    // Push, for ringing an incoming call on a phone that isn't in the app.
+    implementation("com.google.firebase:firebase-messaging")
+
+    // Credential Manager is the current way to do Google sign-in on Android;
+    // the old GoogleSignInClient API is deprecated.
+    implementation("androidx.credentials:credentials:1.3.0")
+    implementation("androidx.credentials:credentials-play-services-auth:1.3.0")
+    implementation("com.google.android.libraries.identity.googleid:googleid:1.1.1")
+
+    // Needed for suspending Play Services / Firebase Tasks from coroutines.
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-play-services:1.8.1")
 }

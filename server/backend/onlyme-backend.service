@@ -1,0 +1,47 @@
+[Unit]
+Description=OnlyMe backend (call signalling, token issuance, FCM ringing)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+# Runs as its own unprivileged user - it only needs to read its own code and
+# mint JWTs. It must never be able to touch LiveKit's config or the OS.
+User=onlyme
+Group=onlyme
+WorkingDirectory=/opt/onlyme-backend
+# Secrets live here, root-owned and readable only by the onlyme user.
+# Never in the repo, never in this unit file.
+EnvironmentFile=/etc/onlyme-backend.env
+# Creates /var/lib/onlyme owned by the service user and keeps it writable even
+# under ProtectSystem=strict. This is where users.json lives - without it the
+# read-only filesystem would make persistence fail at runtime.
+StateDirectory=onlyme
+StateDirectoryMode=0700
+ExecStart=/usr/bin/node /opt/onlyme-backend/server.mjs
+Restart=on-failure
+RestartSec=3
+
+# --- Hardening ---
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+RestrictNamespaces=true
+LockPersonality=true
+# NOTE: MemoryDenyWriteExecute is deliberately NOT set. V8's JIT needs
+# writable+executable pages, and enabling it makes Node abort at startup with
+# "Fatal javascript OOM in MemoryChunk allocation failed during deserialization"
+# (SIGTRAP). Learned the hard way - do not re-add it.
+# Only ever needs to listen on localhost.
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=onlyme-backend
+
+[Install]
+WantedBy=multi-user.target

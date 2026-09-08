@@ -1,15 +1,36 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">OnlyMe Call</string>
-    <string name="url_hint">Server URL (wss://onlyme-manav.duckdns.org)</string>
-    <string name="token_hint">Access token</string>
-    <string name="connect">Connect</string>
-    <string name="disconnect">Disconnect</string>
-    <string name="status_idle">Idle</string>
-    <string name="url_label">LiveKit server URL</string>
-    <string name="token_label">LiveKit access token</string>
-    <string name="status_label">Connection status</string>
+
+    <string name="account_label">Account</string>
+    <string name="not_signed_in">Not signed in</string>
+    <string name="sign_in">Sign in with Google</string>
+    <string name="sign_out">Sign out</string>
+
+    <string name="contacts_label">Contacts</string>
+    <string name="invite_friend">Invite a friend (share a link)</string>
+    <string name="contacts_empty">No contacts yet. Send someone an invite link, or open a link they sent you.</string>
+    <string name="refresh_contacts">Refresh contacts</string>
+    <string name="call_action">Call</string>
+    <string name="rename_action">Rename</string>
+    <string name="rename_title">Rename contact</string>
+    <string name="save">Save</string>
+    <string name="cancel">Cancel</string>
+
+    <string name="no_incoming">No incoming calls</string>
+    <string name="accept">Accept</string>
+    <string name="decline">Decline</string>
+    <string name="hang_up">Hang up</string>
+
     <string name="ai_on">AI noise removal: ON (tap to compare)</string>
     <string name="ai_off">AI noise removal: OFF (raw mic)</string>
     <string name="stats">Measure latency (dump WebRTC stats)</string>
+
+    <string name="url_label">Server URL (advanced)</string>
+    <string name="url_hint">wss://onlyme-manav.duckdns.org</string>
+
+    <string name="status_label">Status</string>
+    <string name="status_idle">Idle</string>
+
+    <string name="invite_share_subject">Join me on OnlyMe</string>
 </resources>
