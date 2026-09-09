@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Developer tools: server URL override + raw connection log. Not reachable from
+  any primary flow - only from the gear icon on Home - so a normal user never
+  sees debug plumbing, but nothing from the old single-screen build is lost.
+-->
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/surface_base"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="@dimen/space_20">
+
+        <TextView
+            style="@style/Type.Headline"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/dev_tools_title" />
+
+        <TextView
+            android:id="@+id/tvAccountDebug"
+            style="@style/Type.BodySecondary"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_8"
+            android:textIsSelectable="true" />
+
+        <Button
+            android:id="@+id/btnSignOut"
+            style="@style/Widget.OnlyMe.Button.Secondary"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/touch_min"
+            android:layout_marginTop="@dimen/space_16"
+            android:text="@string/sign_out" />
+
+        <TextView
+            style="@style/Type.LabelCaps"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_32"
+            android:text="@string/url_label" />
+
+        <EditText
+            android:id="@+id/etUrl"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/touch_min"
+            android:autofillHints=""
+            android:background="@drawable/bg_input"
+            android:fontFamily="@font/font_body"
+            android:hint="@string/url_hint"
+            android:inputType="textUri"
+            android:paddingHorizontal="@dimen/space_12"
+            android:textColor="@color/text_primary"
+            android:textColorHint="@color/text_tertiary" />
+
+        <Button
+            android:id="@+id/btnStats"
+            style="@style/Widget.OnlyMe.Button.Secondary"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/touch_min"
+            android:layout_marginTop="@dimen/space_16"
+            android:text="@string/stats" />
+
+        <TextView
+            style="@style/Type.LabelCaps"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_24"
+            android:text="@string/status_label" />
+
+        <TextView
+            android:id="@+id/tvStatus"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_8"
+            android:background="@drawable/bg_card"
+            android:fontFamily="monospace"
+            android:padding="@dimen/space_12"
+            android:textColor="@color/text_secondary"
+            android:textIsSelectable="true"
+            android:textSize="12sp"
+            android:text="@string/status_idle" />
+
+    </LinearLayout>
+</ScrollView>

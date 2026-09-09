@@ -23,6 +23,13 @@
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.VIBRATE" />
 
+    <!-- Foreground service so an active call's LiveKit Room survives the app
+         being backgrounded. Android 14+ requires both FOREGROUND_SERVICE and
+         the type-specific permission below (Manifest.permission.FOREGROUND_SERVICE_MICROPHONE
+         does not exist pre-34, hence no compile-time reference to the constant). -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
+
     <application
         android:allowBackup="false"
         android:label="@string/app_name"
@@ -30,15 +37,18 @@
         android:theme="@style/Theme.OnlyMeCall">
 
         <activity
-            android:name=".MainActivity"
-            android:exported="true"
-            android:launchMode="singleTask"
-            android:showWhenLocked="true"
-            android:turnScreenOn="true">
+            android:name=".SignInActivity"
+            android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+        </activity>
+
+        <activity
+            android:name=".HomeActivity"
+            android:exported="true"
+            android:launchMode="singleTask">
 
             <!--
               Invite links. autoVerify makes Android fetch
@@ -57,6 +67,36 @@
                     android:pathPrefix="/i/" />
             </intent-filter>
         </activity>
+
+        <activity
+            android:name=".IncomingCallActivity"
+            android:exported="false"
+            android:launchMode="singleTask"
+            android:showWhenLocked="true"
+            android:turnScreenOn="true" />
+
+        <activity
+            android:name=".ActiveCallActivity"
+            android:exported="false"
+            android:showWhenLocked="true"
+            android:turnScreenOn="true" />
+
+        <activity
+            android:name=".DevToolsActivity"
+            android:exported="false" />
+
+        <!--
+          Owns the LiveKit Room + RNNoise for one call's lifetime, so the call
+          survives the app being backgrounded. foregroundServiceType="microphone"
+          is the correct type for continuing mic capture from the background;
+          "phoneCall" would require android.telecom.ConnectionService integration
+          we don't have. See CallForegroundService's class doc for the full
+          reasoning.
+        -->
+        <service
+            android:name=".call.CallForegroundService"
+            android:exported="false"
+            android:foregroundServiceType="microphone" />
 
         <!-- Receives high-priority data messages and rings. -->
         <service

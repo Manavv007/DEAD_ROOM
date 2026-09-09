@@ -1,0 +1,185 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/surface_base">
+
+    <!-- Top bar: identity + settings entry. No back arrow (this is the root
+         screen) and no app-title bar chrome - just enough to orient. -->
+    <LinearLayout
+        android:id="@+id/topBar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="@dimen/space_20"
+        android:paddingTop="@dimen/space_16"
+        android:paddingBottom="@dimen/space_12"
+        app:layout_constraintTop_toTopOf="parent">
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                style="@style/Type.Label"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/home_greeting_label" />
+
+            <TextView
+                android:id="@+id/tvAccountName"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:fontFamily="@font/font_display"
+                android:textColor="@color/text_primary"
+                android:textSize="22sp"
+                tools:text="Alex" />
+        </LinearLayout>
+
+        <ImageButton
+            android:id="@+id/btnSettings"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/dev_tools_title"
+            android:src="@drawable/ic_settings" />
+    </LinearLayout>
+
+    <!-- Incoming-call banner: shown only while a call is ringing and the user
+         is on this screen (also covered by the full-screen notification, this
+         is the in-app fallback so it is never missed even if the notification
+         is swiped away or the OS delays it). -->
+    <LinearLayout
+        android:id="@+id/incomingBanner"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="@dimen/space_20"
+        android:layout_marginBottom="@dimen/space_12"
+        android:background="@drawable/bg_card_stroked"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:padding="@dimen/space_12"
+        android:visibility="gone"
+        app:layout_constraintTop_toBottomOf="@id/topBar"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        tools:visibility="visible">
+
+        <View
+            android:layout_width="8dp"
+            android:layout_height="8dp"
+            android:layout_marginEnd="@dimen/space_12"
+            android:background="@drawable/bg_circle_accept" />
+
+        <TextView
+            android:id="@+id/tvIncoming"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            style="@style/Type.Body"
+            tools:text="Incoming call from Priya" />
+
+        <Button
+            android:id="@+id/btnDecline"
+            style="@style/Widget.OnlyMe.Button.Text"
+            android:layout_width="wrap_content"
+            android:layout_height="40dp"
+            android:minWidth="0dp"
+            android:paddingHorizontal="@dimen/space_12"
+            android:text="@string/decline" />
+
+        <Button
+            android:id="@+id/btnAccept"
+            style="@style/Widget.OnlyMe.Button.Primary"
+            android:layout_width="wrap_content"
+            android:layout_height="40dp"
+            android:layout_marginStart="@dimen/space_4"
+            android:minWidth="0dp"
+            android:paddingHorizontal="@dimen/space_16"
+            android:text="@string/accept" />
+    </LinearLayout>
+
+    <!-- Contact list -->
+    <androidx.core.widget.NestedScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        app:layout_constraintTop_toBottomOf="@id/incomingBanner"
+        app:layout_constraintBottom_toTopOf="@id/btnInvite"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingHorizontal="@dimen/space_20"
+            android:paddingBottom="@dimen/space_16">
+
+            <!-- Empty state -->
+            <LinearLayout
+                android:id="@+id/emptyState"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_32"
+                android:background="@drawable/bg_card_stroked"
+                android:gravity="center"
+                android:orientation="vertical"
+                android:padding="@dimen/space_32">
+
+                <TextView
+                    style="@style/Type.Headline"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/contacts_empty_title" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_8"
+                    style="@style/Type.BodySecondary"
+                    android:gravity="center"
+                    android:text="@string/contacts_empty_body" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/labelContacts"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_20"
+                android:layout_marginBottom="@dimen/space_8"
+                style="@style/Type.LabelCaps"
+                android:text="@string/contacts_label" />
+
+            <LinearLayout
+                android:id="@+id/contactsContainer"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
+
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+
+    <!-- Primary action: always visible, always the same job. -->
+    <Button
+        android:id="@+id/btnInvite"
+        style="@style/Widget.OnlyMe.Button.Primary"
+        android:layout_width="0dp"
+        android:layout_height="56dp"
+        android:layout_marginHorizontal="@dimen/space_20"
+        android:layout_marginBottom="@dimen/space_20"
+        android:drawableStart="@drawable/ic_share"
+        android:drawablePadding="@dimen/space_8"
+        android:gravity="center"
+        android:text="@string/invite_friend"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
+
+</androidx.constraintlayout.widget.ConstraintLayout>

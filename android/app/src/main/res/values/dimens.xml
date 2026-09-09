@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  OnlyMe design tokens — spacing and sizing.
+  4dp base grid. Every margin/padding in the app should reference one of these
+  rather than a literal, so rhythm stays consistent across screens.
+-->
+<resources>
+    <dimen name="space_2">2dp</dimen>
+    <dimen name="space_4">4dp</dimen>
+    <dimen name="space_8">8dp</dimen>
+    <dimen name="space_12">12dp</dimen>
+    <dimen name="space_16">16dp</dimen>
+    <dimen name="space_20">20dp</dimen>
+    <dimen name="space_24">24dp</dimen>
+    <dimen name="space_32">32dp</dimen>
+    <dimen name="space_40">40dp</dimen>
+    <dimen name="space_48">48dp</dimen>
+    <dimen name="space_64">64dp</dimen>
+
+    <!-- Corner radii: soft-squared, not full-pill. A pill button on every
+         surface is the single most common "AI-app template" tell; mixing 16dp
+         cards with a genuinely circular call/decline control reads as designed
+         rather than generated. -->
+    <dimen name="radius_sm">10dp</dimen>
+    <dimen name="radius_md">16dp</dimen>
+    <dimen name="radius_lg">24dp</dimen>
+    <dimen name="radius_full">999dp</dimen>
+
+    <!-- Touch targets -->
+    <dimen name="touch_min">48dp</dimen>
+    <dimen name="control_call">72dp</dimen>
+    <dimen name="avatar_row">44dp</dimen>
+    <dimen name="avatar_call">96dp</dimen>
+
+    <dimen name="stroke_hairline">1dp</dimen>
+</resources>

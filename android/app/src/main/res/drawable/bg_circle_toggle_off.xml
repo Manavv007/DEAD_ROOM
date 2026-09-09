@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Neutral circular control (mute/speaker toggles on the active-call screen)
+     in its OFF state — filled with a muted overlay tone. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="oval">
+    <solid android:color="@color/surface_overlay" />
+</shape>

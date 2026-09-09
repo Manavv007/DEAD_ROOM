@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Text-field background: subtle raised fill with hairline focus-independent
+     stroke (kept simple; Material's TextInputLayout would be heavier than this
+     app needs for its 1-2 debug fields). -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <solid android:color="@color/surface_raised_2" />
+    <corners android:radius="@dimen/radius_sm" />
+    <stroke
+        android:width="@dimen/stroke_hairline"
+        android:color="@color/surface_stroke" />
+</shape>

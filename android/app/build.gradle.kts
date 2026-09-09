@@ -64,7 +64,10 @@ dependencies {
     implementation("io.livekit:livekit-android:2.28.0")
 
     implementation("androidx.appcompat:appcompat:1.7.0")
+    implementation("com.google.android.material:material:1.12.0")
+    implementation("androidx.core:core-ktx:1.15.0")
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.8.7")
+    implementation("androidx.constraintlayout:constraintlayout:2.2.0")
 
     // --- Auth ---------------------------------------------------------------
     // Firebase Auth turns a Google sign-in into a short-lived ID token that our

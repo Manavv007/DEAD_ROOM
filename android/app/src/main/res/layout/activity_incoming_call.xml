@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Full-screen ringing UI. Launched by IncomingCallNotifier's full-screen intent
+  (over the lock screen) or directly from HomeActivity's in-app banner tap.
+  Large identity, unmistakable accept (signal blue circle) / decline (alert red
+  circle) - the one screen where circular pill controls are exactly right,
+  because this is a literal phone-call metaphor.
+-->
+<androidx.constraintlayout.widget.ConstraintLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/surface_base">
+
+    <TextView
+        android:id="@+id/tvIncomingLabel"
+        style="@style/Type.LabelCaps"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_64"
+        android:text="@string/incoming_call_label"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <FrameLayout
+        android:id="@+id/avatarFrame"
+        android:layout_width="@dimen/avatar_call"
+        android:layout_height="@dimen/avatar_call"
+        android:layout_marginTop="@dimen/space_32"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/tvIncomingLabel">
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="@drawable/bg_avatar" />
+
+        <TextView
+            android:id="@+id/tvInitials"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:fontFamily="@font/font_display_bold"
+            android:gravity="center"
+            android:textColor="@color/on_copper"
+            android:textSize="34sp"
+            tools:text="PS" />
+    </FrameLayout>
+
+    <TextView
+        android:id="@+id/tvCallerName"
+        style="@style/Type.Display"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_24"
+        android:gravity="center"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/avatarFrame"
+        tools:text="Priya Sharma" />
+
+    <TextView
+        android:id="@+id/tvCallState"
+        style="@style/Type.BodySecondary"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_4"
+        android:gravity="center"
+        android:text="@string/incoming_call_ringing"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/tvCallerName" />
+
+    <!-- Decline / Accept -->
+    <LinearLayout
+        android:id="@+id/actionsRow"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="@dimen/space_64"
+        android:gravity="center"
+        android:orientation="horizontal"
+        android:paddingHorizontal="@dimen/space_48"
+        app:layout_constraintBottom_toBottomOf="parent">
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:orientation="vertical">
+
+            <ImageButton
+                android:id="@+id/btnDecline"
+                android:layout_width="@dimen/control_call"
+                android:layout_height="@dimen/control_call"
+                android:background="@drawable/bg_circle_decline"
+                android:contentDescription="@string/decline"
+                android:elevation="4dp"
+                android:padding="20dp"
+                android:src="@drawable/ic_call_end" />
+
+            <TextView
+                style="@style/Type.Label"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_8"
+                android:text="@string/decline" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:orientation="vertical">
+
+            <ImageButton
+                android:id="@+id/btnAccept"
+                android:layout_width="@dimen/control_call"
+                android:layout_height="@dimen/control_call"
+                android:background="@drawable/bg_circle_accept"
+                android:contentDescription="@string/accept"
+                android:elevation="4dp"
+                android:padding="20dp"
+                android:src="@drawable/ic_call" />
+
+            <TextView
+                style="@style/Type.Label"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_8"
+                android:text="@string/accept" />
+        </LinearLayout>
+
+    </LinearLayout>
+
+</androidx.constraintlayout.widget.ConstraintLayout>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Secondary/outline button: transparent fill, hairline stroke. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <solid android:color="@android:color/transparent" />
+    <corners android:radius="@dimen/radius_sm" />
+    <stroke
+        android:width="@dimen/stroke_hairline"
+        android:color="@color/surface_stroke" />
+</shape>

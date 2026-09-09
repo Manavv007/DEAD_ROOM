@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Sign-in: the one light-themed screen. Warm paper background, a simple mark,
+  headline, one-line pitch, and a single primary action. Deliberately sparse -
+  nothing to configure before an account exists.
+-->
+<androidx.constraintlayout.widget.ConstraintLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/surface_light"
+    android:paddingHorizontal="@dimen/space_32">
+
+    <View
+        android:id="@+id/mark"
+        android:layout_width="56dp"
+        android:layout_height="56dp"
+        android:background="@drawable/bg_avatar"
+        app:layout_constraintBottom_toTopOf="@id/tvHeadline"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintVertical_bias="0.32"
+        app:layout_constraintVertical_chainStyle="packed" />
+
+    <TextView
+        android:id="@+id/tvMarkGlyph"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:fontFamily="@font/font_display_bold"
+        android:text="@string/brand_glyph"
+        android:textColor="@color/on_copper"
+        android:textSize="22sp"
+        app:layout_constraintBottom_toBottomOf="@id/mark"
+        app:layout_constraintEnd_toEndOf="@id/mark"
+        app:layout_constraintStart_toStartOf="@id/mark"
+        app:layout_constraintTop_toTopOf="@id/mark" />
+
+    <TextView
+        android:id="@+id/tvHeadline"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_24"
+        android:fontFamily="@font/font_display_bold"
+        android:gravity="center"
+        android:text="@string/app_headline"
+        android:textColor="@color/text_primary_on_light"
+        android:textSize="30sp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/mark" />
+
+    <TextView
+        android:id="@+id/tvPitch"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_12"
+        android:fontFamily="@font/font_body"
+        android:gravity="center"
+        android:text="@string/app_pitch"
+        android:textColor="@color/text_secondary_on_light"
+        android:textSize="16sp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/tvHeadline" />
+
+    <Button
+        android:id="@+id/btnSignIn"
+        style="@style/Widget.OnlyMe.Button.Primary"
+        android:layout_width="0dp"
+        android:layout_height="56dp"
+        android:layout_marginBottom="@dimen/space_16"
+        android:drawablePadding="@dimen/space_8"
+        android:text="@string/sign_in"
+        app:layout_constraintBottom_toTopOf="@id/tvLegal"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent" />
+
+    <TextView
+        android:id="@+id/tvLegal"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="@dimen/space_24"
+        android:fontFamily="@font/font_body"
+        android:gravity="center"
+        android:text="@string/sign_in_footnote"
+        android:textColor="@color/text_secondary_on_light"
+        android:textSize="12sp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent" />
+
+    <ProgressBar
+        android:id="@+id/progress"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:indeterminateTint="@color/copper_600"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="@id/btnSignIn"
+        app:layout_constraintEnd_toEndOf="@id/btnSignIn"
+        app:layout_constraintStart_toStartOf="@id/btnSignIn"
+        app:layout_constraintTop_toTopOf="@id/btnSignIn" />
+
+    <TextView
+        android:id="@+id/tvError"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="@dimen/space_12"
+        android:fontFamily="@font/font_body_medium"
+        android:gravity="center"
+        android:textColor="@color/alert_600"
+        android:textSize="14sp"
+        android:visibility="gone"
+        app:layout_constraintBottom_toTopOf="@id/btnSignIn"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        tools:visibility="visible"
+        tools:text="Sign-in failed: example error" />
+
+</androidx.constraintlayout.widget.ConstraintLayout>

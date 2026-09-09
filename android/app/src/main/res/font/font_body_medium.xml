@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Inter 600 — medium weight, for labels/buttons/emphasis in UI text. -->
+<font-family xmlns:android="http://schemas.android.com/apk/res/android">
+    <font
+        android:font="@font/inter_600"
+        android:fontStyle="normal"
+        android:fontWeight="600" />
+</font-family>

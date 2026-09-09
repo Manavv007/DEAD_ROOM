@@ -9,7 +9,7 @@ import android.content.Intent
 import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
-import com.onlyme.call.MainActivity
+import com.onlyme.call.IncomingCallActivity
 
 /**
  * Builds and shows the incoming-call notification.
@@ -73,7 +73,7 @@ object IncomingCallNotifier {
         Ringer.start(context)
 
         // Tapping (or the lock-screen takeover) opens the app on this call.
-        val openIntent = Intent(context, MainActivity::class.java).apply {
+        val openIntent = Intent(context, IncomingCallActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
             putExtra(EXTRA_CALL_ID, callId)
             putExtra(EXTRA_FROM_UID, fromUid)
@@ -88,7 +88,7 @@ object IncomingCallNotifier {
 
         // Answering needs the mic permission and a foreground UI, so "Answer"
         // opens the app rather than trying to join from the notification.
-        val answerIntent = Intent(context, MainActivity::class.java).apply {
+        val answerIntent = Intent(context, IncomingCallActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
             putExtra(EXTRA_CALL_ID, callId)
             putExtra(EXTRA_FROM_UID, fromUid)

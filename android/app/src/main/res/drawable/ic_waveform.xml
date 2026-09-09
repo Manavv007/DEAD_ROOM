@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- AI noise-cancellation glyph: a stylised waveform, distinct from a generic
+     "sparkle" AI icon. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="28dp"
+    android:height="28dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24"
+    android:tint="@color/text_primary">
+    <path
+        android:fillColor="@android:color/white"
+        android:pathData="M3,11h2v2H3z" />
+    <path
+        android:fillColor="@android:color/white"
+        android:pathData="M6,8h2v8H6z" />
+    <path
+        android:fillColor="@android:color/white"
+        android:pathData="M9,5h2v14H9z" />
+    <path
+        android:fillColor="@android:color/white"
+        android:pathData="M12,9h2v6h-2z" />
+    <path
+        android:fillColor="@android:color/white"
+        android:pathData="M15,6h2v12h-2z" />
+    <path
+        android:fillColor="@android:color/white"
+        android:pathData="M18,10h2v4h-2z" />
+    <path
+        android:fillColor="@android:color/white"
+        android:pathData="M21,11h0.01v2H21z" />
+</vector>

@@ -1,20 +1,44 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  One row in the contact list: name on the left, Call and rename on the right.
-  Inflated per contact by MainActivity.
+  Contact row: initials avatar (deterministic colour per uid), name, reachability
+  status dot + label, tap-to-call on the row itself, overflow for rename/remove.
+  Replaces the old Button-per-row layout.
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
+    android:background="@drawable/bg_card"
     android:gravity="center_vertical"
-    android:minHeight="64dp"
     android:orientation="horizontal"
-    android:paddingTop="4dp"
-    android:paddingBottom="4dp">
+    android:paddingHorizontal="@dimen/space_16"
+    android:paddingVertical="@dimen/space_12">
+
+    <FrameLayout
+        android:layout_width="@dimen/avatar_row"
+        android:layout_height="@dimen/avatar_row">
+
+        <View
+            android:id="@+id/avatarBg"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="@drawable/bg_avatar" />
+
+        <TextView
+            android:id="@+id/tvInitials"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:fontFamily="@font/font_body_medium"
+            android:gravity="center"
+            android:textColor="@color/on_copper"
+            android:textSize="16sp"
+            tools:text="AB" />
+    </FrameLayout>
 
     <LinearLayout
         android:layout_width="0dp"
         android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/space_12"
         android:layout_weight="1"
         android:orientation="vertical">
 
@@ -22,30 +46,53 @@
             android:id="@+id/tvContactName"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:textSize="17sp"
-            android:textStyle="bold" />
+            android:fontFamily="@font/font_body_medium"
+            android:textColor="@color/text_primary"
+            android:textSize="16sp"
+            tools:text="Alex Chen" />
 
-        <TextView
-            android:id="@+id/tvContactSub"
-            android:layout_width="match_parent"
+        <LinearLayout
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:textSize="13sp" />
+            android:layout_marginTop="2dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <View
+                android:id="@+id/statusDot"
+                android:layout_width="6dp"
+                android:layout_height="6dp"
+                android:layout_marginEnd="6dp"
+                android:background="@drawable/bg_dot_success" />
+
+            <TextView
+                android:id="@+id/tvContactSub"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="@font/font_body"
+                android:textColor="@color/text_secondary"
+                android:textSize="13sp"
+                tools:text="Reachable" />
+        </LinearLayout>
     </LinearLayout>
 
-    <Button
+    <ImageButton
         android:id="@+id/btnContactCall"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:minHeight="48dp"
-        android:minWidth="88dp"
-        android:text="@string/call_action" />
+        android:layout_width="44dp"
+        android:layout_height="44dp"
+        android:background="@drawable/bg_circle_toggle_on"
+        android:contentDescription="@string/call_action"
+        android:padding="10dp"
+        android:src="@drawable/ic_call" />
 
-    <Button
-        android:id="@+id/btnContactRename"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="4dp"
-        android:minHeight="48dp"
-        android:text="@string/rename_action" />
+    <ImageButton
+        android:id="@+id/btnContactMore"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        android:layout_marginStart="@dimen/space_4"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:contentDescription="@string/rename_action"
+        android:padding="8dp"
+        android:src="@drawable/ic_more" />
 
 </LinearLayout>

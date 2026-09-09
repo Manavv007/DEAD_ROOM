@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Primary filled button: copper. Ripple handled by MaterialButton itself. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <solid android:color="@color/copper_500" />
+    <corners android:radius="@dimen/radius_sm" />
+</shape>

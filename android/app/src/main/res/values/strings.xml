@@ -2,25 +2,51 @@
 <resources>
     <string name="app_name">OnlyMe Call</string>
 
+    <string name="brand_glyph">◐</string>
+    <string name="app_headline">Only the voice.</string>
+    <string name="app_pitch">Clear calls, even in a loud room. Noise is removed on your phone before it ever leaves.</string>
+    <string name="sign_in_footnote">Signing in creates your OnlyMe identity. No phone number required.</string>
+    <string name="generic_error">Something went wrong. Try again.</string>
+
     <string name="account_label">Account</string>
     <string name="not_signed_in">Not signed in</string>
     <string name="sign_in">Sign in with Google</string>
     <string name="sign_out">Sign out</string>
 
     <string name="contacts_label">Contacts</string>
-    <string name="invite_friend">Invite a friend (share a link)</string>
+    <string name="home_greeting_label">Signed in as</string>
+    <string name="contacts_empty_title">No one yet</string>
+    <string name="contacts_empty_body">Send an invite link to a friend. Once they open it, you can call each other.</string>
+    <string name="invite_friend">Invite a friend</string>
     <string name="contacts_empty">No contacts yet. Send someone an invite link, or open a link they sent you.</string>
     <string name="refresh_contacts">Refresh contacts</string>
     <string name="call_action">Call</string>
     <string name="rename_action">Rename</string>
+    <string name="remove_action">Remove contact</string>
     <string name="rename_title">Rename contact</string>
     <string name="save">Save</string>
     <string name="cancel">Cancel</string>
+    <string name="reachable_yes">Reachable</string>
+    <string name="reachable_no">Won\'t ring — app not open recently</string>
+    <string name="dev_tools_title">Developer tools</string>
+    <string name="unknown_caller">Unknown caller</string>
+    <string name="incoming_call_from">Incoming call from %1$s</string>
+    <string name="invite_share_subject">Join me on OnlyMe</string>
+    <string name="invite_message_template">%1$s is inviting you to OnlyMe, a calling app that removes background noise on your phone before it is sent.\n\nTap to connect: %2$s\n\n(This link works once.)</string>
 
     <string name="no_incoming">No incoming calls</string>
     <string name="accept">Accept</string>
     <string name="decline">Decline</string>
     <string name="hang_up">Hang up</string>
+    <string name="call_notification_connecting">Connecting…</string>
+    <string name="incoming_call_label">Incoming call</string>
+    <string name="incoming_call_ringing">Ringing…</string>
+    <string name="mute">Mute</string>
+    <string name="speaker">Speaker</string>
+    <string name="ai_status_on">AI noise removal is on</string>
+    <string name="ai_status_off">AI noise removal is off</string>
+    <string name="show_call_diagnostics">Show call diagnostics</string>
+    <string name="hide_call_diagnostics">Hide call diagnostics</string>
 
     <string name="ai_on">AI noise removal: ON (tap to compare)</string>
     <string name="ai_off">AI noise removal: OFF (raw mic)</string>
@@ -31,6 +57,4 @@
 
     <string name="status_label">Status</string>
     <string name="status_idle">Idle</string>
-
-    <string name="invite_share_subject">Join me on OnlyMe</string>
 </resources>

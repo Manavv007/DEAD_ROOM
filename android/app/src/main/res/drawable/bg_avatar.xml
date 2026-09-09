@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Contact-row avatar background: a deterministic-looking flat circle behind
+     initials. Actual per-contact hue is applied at runtime (see Avatars.kt);
+     this is the fallback/base shape. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="oval">
+    <solid android:color="@color/copper_600" />
+</shape>

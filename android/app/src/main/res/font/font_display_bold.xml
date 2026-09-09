@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Space Grotesk 700 — for the largest display moments (call screen name). -->
+<font-family xmlns:android="http://schemas.android.com/apk/res/android">
+    <font
+        android:font="@font/space_grotesk_700"
+        android:fontStyle="normal"
+        android:fontWeight="700" />
+</font-family>
