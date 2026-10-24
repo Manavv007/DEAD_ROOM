@@ -53,9 +53,23 @@ if [ ! -f "$LIVEKIT_CONFIG" ]; then
   echo "FATAL: $LIVEKIT_CONFIG not found" >&2
   exit 1
 fi
+# Caddy must bind the VM's PRIVATE address, not the public one and not all
+# addresses. The public IP lives on Azure's NAT and never exists on the VM, so
+# binding it fails ("cannot assign requested address"). Binding everything
+# would also grab 127.0.0.1:443, which LiveKit's TURN listener needs.
+PRIVATE_IP="${PRIVATE_IP:-$(ip -4 route get 1.1.1.1 2>/dev/null | awk '{for(i=1;i<=NF;i++) if($i=="src"){print $(i+1); exit}}')}"
+if [ -z "$PRIVATE_IP" ] || ! ip -4 addr show | grep -q "inet $PRIVATE_IP/"; then
+  echo "FATAL: could not determine this VM's private IP (got '${PRIVATE_IP:-nothing}')." >&2
+  echo "Set it explicitly: sudo PRIVATE_IP=172.16.0.4 bash $0" >&2
+  exit 1
+fi
+if ss -tlnH 'sport = :443' | grep -q '127.0.0.1:443'; then
+  echo "    note: something already listens on 127.0.0.1:443 (expected only on a re-run)"
+fi
 echo "    main domain: $MAIN_DOMAIN"
 echo "    TURN domain: $TURN_DOMAIN"
 echo "    public IP:   $PUBLIC_IP"
+echo "    private IP:  $PRIVATE_IP (Caddy binds this)"
 echo "    caddy:       $CADDY_BIN ($("$CADDY_BIN" version 2>/dev/null || true))"
 echo "    livekit:     $LIVEKIT_CONFIG"
 
@@ -88,24 +102,39 @@ xcaddy build "$CADDY_VERSION" --with github.com/mholt/caddy-l4
 popd >/dev/null
 backup_file "$CADDY_BIN"
 install -m 0755 "$build_dir/caddy" "$CADDY_BIN"
+sync
 rm -rf "$build_dir"
 echo "    installed: $("$CADDY_BIN" version)"
-if ! "$CADDY_BIN" list-modules 2>/dev/null | grep -q '^layer4'; then
+layer4_ok=0
+for i in 1 2 3; do
+  if "$CADDY_BIN" list-modules 2>/dev/null | grep -q '^layer4'; then
+    layer4_ok=1
+    break
+  fi
+  sleep 1
+done
+if [ "$layer4_ok" -ne 1 ]; then
   echo "FATAL: rebuilt Caddy does not list layer4 modules" >&2
   exit 1
 fi
 
 section "4/8 Writing Caddyfile with SNI mux"
-backup_file "$CADDYFILE"
-cat > "$CADDYFILE" <<EOF
+# Render to a temp file and validate it BEFORE it replaces the live file, so a
+# bad render can never sit on disk waiting for the next Caddy restart.
+# Heredoc rule: this is an unquoted heredoc so variables expand. Never put
+# backticks or command substitutions in the comments below - bash runs them.
+CADDYFILE_NEW="${CADDYFILE}.new"
+cat > "$CADDYFILE_NEW" <<EOF
 {
-	servers :443 {
+	# Must match the sites' listener address EXACTLY. Sites bind the private
+	# IP, so a plain ":443" here would silently match nothing.
+	servers $PRIVATE_IP:443 {
 		listener_wrappers {
 			layer4 {
 				@turn_tls tls sni $TURN_DOMAIN
 				route @turn_tls {
-					# LiveKit must advertise 443, so it listens on 127.0.0.1:443.
-					# Caddy only binds the public IP and forwards TURN TLS by SNI.
+					# LiveKit TURN/TLS listens on 127.0.0.1:443.
+					# Caddy binds only the private IP and forwards TURN by SNI.
 					proxy tcp/127.0.0.1:443
 				}
 			}
@@ -115,8 +144,9 @@ cat > "$CADDYFILE" <<EOF
 }
 
 $MAIN_DOMAIN {
-	bind $PUBLIC_IP
-
+	# Bind the private IP: Azure NATs public traffic to it, and it leaves
+	# 127.0.0.1:443 free for LiveKit TURN.
+	bind $PRIVATE_IP
 	handle /healthz {
 		reverse_proxy 127.0.0.1:8080
 	}
@@ -153,7 +183,7 @@ $MAIN_DOMAIN {
 }
 
 $TURN_DOMAIN {
-	bind $PUBLIC_IP
+	bind $PRIVATE_IP
 	# This site exists so Caddy obtains/renews a public cert for the TURN
 	# hostname. The l4 SNI route above forwards real TURN connections before
 	# they reach this HTTP handler.
@@ -165,11 +195,50 @@ $TURN_DOMAIN {
 	respond "OnlyMe TURN endpoint" 200
 }
 EOF
-"$CADDY_BIN" validate --config "$CADDYFILE" --adapter caddyfile >/dev/null
-systemctl reload caddy
+if ! "$CADDY_BIN" validate --config "$CADDYFILE_NEW" --adapter caddyfile; then
+  echo "FATAL: rendered Caddyfile is invalid. Live Caddyfile NOT touched." >&2
+  echo "Inspect the rejected render at $CADDYFILE_NEW" >&2
+  exit 1
+fi
+echo "    Caddyfile valid"
+# validate does not catch a "servers" block that matches no listener (the SNI
+# router is then silently dropped). Check the adapted JSON really contains it.
+if ! "$CADDY_BIN" adapt --config "$CADDYFILE_NEW" --adapter caddyfile 2>/dev/null \
+  | grep -q '"wrapper":"layer4"'; then
+  echo "FATAL: layer4 listener wrapper is not applied to any server. Live Caddyfile NOT touched." >&2
+  exit 1
+fi
+echo "    layer4 SNI router present in adapted config"
+backup_file "$CADDYFILE"
+CADDYFILE_PREV="$(ls -1t "${CADDYFILE}".bak.* | head -1)"
+mv "$CADDYFILE_NEW" "$CADDYFILE"
+# A reload keeps the running process. If that process is an older binary than
+# the one on disk (e.g. started before the layer4 rebuild), it cannot load the
+# layer4 module, so do a full restart instead (a few seconds of downtime).
+CADDY_PID="$(systemctl show -p MainPID --value caddy)"
+if [ -n "$CADDY_PID" ] && [ "$CADDY_PID" != "0" ] && cmp -s "/proc/$CADDY_PID/exe" "$CADDY_BIN"; then
+  CADDY_ACTION=reload
+else
+  CADDY_ACTION=restart
+fi
+echo "    applying with: systemctl $CADDY_ACTION caddy"
+if ! systemctl "$CADDY_ACTION" caddy; then
+  echo "FATAL: caddy $CADDY_ACTION failed. Restoring previous Caddyfile on disk." >&2
+  cp "$CADDYFILE_PREV" "$CADDYFILE"
+  systemctl restart caddy || true
+  journalctl -u caddy -n 40 --no-pager >&2 || true
+  exit 1
+fi
 sleep 3
-systemctl is-active --quiet caddy
-echo "    caddy reloaded"
+if ! systemctl is-active --quiet caddy \
+  || ! curl -fsS --max-time 10 --resolve "$MAIN_DOMAIN:443:$PRIVATE_IP" "https://$MAIN_DOMAIN/healthz" >/dev/null; then
+  echo "FATAL: main domain unhealthy after reload. Restoring previous Caddyfile." >&2
+  cp "$CADDYFILE_PREV" "$CADDYFILE"
+  systemctl reload caddy || systemctl restart caddy
+  journalctl -u caddy -n 40 --no-pager >&2 || true
+  exit 1
+fi
+echo "    caddy reloaded, main domain healthy"
 
 section "5/8 Installing TURN cert sync"
 mkdir -p "$TURN_CERT_DIR"
@@ -247,7 +316,9 @@ echo "    sync timer enabled"
 
 section "6/8 Waiting for Caddy TURN certificate"
 for i in $(seq 1 24); do
-  if "$SYNC_SCRIPT"; then
+  # Expected to fail for the first few tries while Caddy is still obtaining
+  # the cert, so stay quiet until the last attempt.
+  if "$SYNC_SCRIPT" 2>/dev/null; then
     break
   fi
   if [ "$i" -eq 24 ]; then

@@ -167,71 +167,11 @@ echo "==> 6/7 Adding Caddy path routing"
 if ! grep -q "127.0.0.1:8080" "$CADDYFILE" 2>/dev/null; then
   cp "$CADDYFILE" "${CADDYFILE}.bak.$(date +%s)"
 fi
-if caddy list-modules 2>/dev/null | grep -q '^layer4' \
-  && grep -q "turn-onlyme-manav.duckdns.org" "$CADDYFILE" 2>/dev/null; then
-  cat > "$CADDYFILE" <<'EOF'
-{
-	servers :443 {
-		listener_wrappers {
-			layer4 {
-				@turn_tls tls sni turn-onlyme-manav.duckdns.org
-				route @turn_tls {
-					proxy tcp/127.0.0.1:443
-				}
-			}
-			tls
-		}
-	}
-}
-
-onlyme-manav.duckdns.org {
-	bind 4.187.239.242
-	# Backend API. Ordered before the catch-all so LiveKit never sees these.
-	handle /healthz {
-		reverse_proxy 127.0.0.1:8080
-	}
-	handle /register {
-		reverse_proxy 127.0.0.1:8080
-	}
-	handle /me {
-		reverse_proxy 127.0.0.1:8080
-	}
-	handle /call/* {
-		reverse_proxy 127.0.0.1:8080
-	}
-	handle /invite {
-		reverse_proxy 127.0.0.1:8080
-	}
-	handle /invite/* {
-		reverse_proxy 127.0.0.1:8080
-	}
-	handle /contacts {
-		reverse_proxy 127.0.0.1:8080
-	}
-	handle /contacts/* {
-		reverse_proxy 127.0.0.1:8080
-	}
-	handle /i/* {
-		reverse_proxy 127.0.0.1:8080
-	}
-	handle /.well-known/* {
-		reverse_proxy 127.0.0.1:8080
-	}
-	handle {
-		reverse_proxy 127.0.0.1:7880
-	}
-}
-
-turn-onlyme-manav.duckdns.org {
-	bind 4.187.239.242
-	tls {
-		issuer acme {
-			disable_tlsalpn_challenge
-		}
-	}
-	respond "OnlyMe TURN endpoint" 200
-}
-EOF
+if grep -q "turn-onlyme-manav.duckdns.org" "$CADDYFILE" 2>/dev/null; then
+  # TURN-over-443 is deployed. deploy-turn-over-443.sh owns the Caddyfile
+  # (SNI router, private-IP bind). Rewriting it here would drop TURN, so leave
+  # it alone. To change Caddy routes, edit and re-run deploy-turn-over-443.sh.
+  echo "    TURN Caddyfile detected - leaving it untouched (owned by deploy-turn-over-443.sh)"
 else
   cat > "$CADDYFILE" <<'EOF'
 onlyme-manav.duckdns.org {
