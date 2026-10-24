@@ -27,6 +27,7 @@ target_include_directories(rnnoise_jni PRIVATE
 )
 
 target_compile_options(rnnoise_jni PRIVATE -O3 -fvisibility=hidden)
+target_link_options(rnnoise_jni PRIVATE "-Wl,-z,max-page-size=16384")
 
 # rnnoise_data.c is ~76 MB of generated weight tables. There is nothing for the
 # optimiser to do in it, and -O3 makes the compile take minutes and eat RAM, so

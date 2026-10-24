@@ -206,6 +206,7 @@ OnlyMe/
 
 - Azure VM `onlyme-vm` in Central India, IP `4.187.239.242` (static, zone-redundant)
 - Domain `onlyme-manav.duckdns.org` (DuckDNS, A record pinned to the VM)
+- TURN domain planned: `turn-onlyme-manav.duckdns.org` (DuckDNS, same VM IP)
 - Caddy on the VM terminates TLS and path-routes to LiveKit **and the backend**
 - LiveKit config at `/etc/livekit.yaml`, systemd unit at `/etc/systemd/system/livekit.service`
 - Backend at `/opt/onlyme-backend/`, secrets in `/etc/onlyme-backend.env`, FCM service account at `/etc/onlyme-fcm-sa.json`, state in `/var/lib/onlyme/users.json`
@@ -459,7 +460,7 @@ Moved from `ws://<laptop-ip>:7880` to a public Azure VM with TLS termination. En
 |---|---|---|---|---|
 | 300 | SSH | 22 | TCP | Admin |
 | 310 | HTTP | 80 | TCP | ACME / Let's Encrypt challenges |
-| 320 | HTTPS | 443 | TCP | Client signaling (`wss://`) |
+| 320 | HTTPS/TURN-TLS | 443 | TCP | Client signaling (`wss://`) plus TURN/TLS via SNI |
 | 330 | LiveKit-WS | 7880 | TCP | Direct signaling (internal via Caddy) |
 | 331 | LiveKit-TCP | 7881 | TCP | Fallback TCP transport |
 | 350 | LiveKit-UDP | 7882–7892 | UDP | WebRTC media |
@@ -498,7 +499,9 @@ Moved from `ws://<laptop-ip>:7880` to a public Azure VM with TLS termination. En
 
 **Cost so far:** $0/month during the trial period (free credits cover it). After credits: ~$35/mo for the VM, billed only by active seconds (stopping/deallocating the VM pauses compute charges; the static IP keeps the same address).
 
-**Known TURN gap:** TURN-over-443 is not yet configured. ~10% of networks block all UDP or all non-443 traffic. TURN is free to enable in LiveKit's config (just needs the port open in the NSG) and is on the Phase 4 todo list — not blocking for the current test setup because both test phones reach the VM's UDP ports fine.
+**TURN-over-443 deploy path:** `server/backend/deploy-turn-over-443.sh` is the idempotent VM-side script. It expects `turn-onlyme-manav.duckdns.org` to point at `4.187.239.242`, rebuilds Caddy with `mholt/caddy-l4`, binds Caddy to the public IP, proxies TURN SNI to LiveKit on `127.0.0.1:443`, enables LiveKit embedded TURN/TLS, and installs a timer that syncs Caddy's TURN certificate into LiveKit after renewals. This is still considered unverified until a two-phone call succeeds with UDP blocked.
+
+**Why the Caddy/LiveKit binding is weird:** LiveKit must advertise TURN/TLS as port `443`, but Caddy already owns public `443` for HTTPS. The script makes Caddy listen on the public IP only and LiveKit listen on loopback `127.0.0.1:443`; Caddy's layer-4 SNI route forwards only `turn-onlyme-manav.duckdns.org` raw TLS to LiveKit. Normal `onlyme-manav.duckdns.org` HTTPS/WebSocket traffic keeps using Caddy's HTTP app.
 
 **Why no DNS challenge required:** Caddy used the `tls-alpn-01` ACME challenge on port 443, which works because the VM has a public IP and the NSG allows inbound 443. No need to open port 80 long-term, but it's left open in case Caddy falls back to `http-01` for renewal.
 
@@ -509,7 +512,7 @@ Moved from `ws://<laptop-ip>:7880` to a public Azure VM with TLS termination. En
 3. ❌ **Dialer UI** — contacts, call history, call timer, invite links.
 4. ❌ **Foreground service** — calls still die if Android kills the app mid-call.
 5. ❌ **Network change handling + reconnection UI.**
-6. ❌ **TURN-over-443** — ~10% of networks block UDP.
+6. 🟡 **TURN-over-443** — deploy script added; needs VM run + hostile-network verification.
 
 ---
 
@@ -848,8 +851,9 @@ in rough priority order:
    `PROJECT-UNDERSTANDING.md` calls for invite links, which is also the Play-policy-safe
    alternative to contact scanning.
 3. **Dialer UI** — contact list, call history, call timer, in-call controls.
-4. **TURN-over-443.** ~10% of networks block UDP. Free to enable in LiveKit's config; needs an
-   NSG rule for the port.
+4. **TURN-over-443 verification.** The deploy script exists, but it still needs to be run on
+   the VM after `turn-onlyme-manav.duckdns.org` is created in DuckDNS, then tested with UDP
+   blocked to prove the selected candidate is relayed over TCP/TLS 443.
 5. **Drop the 3-second polling** now that push works, keeping it only as a fallback. It
    currently costs battery and is why `uiautomator` can't inspect the app.
 6. **Network-change handling and a "Reconnecting…" state.**
