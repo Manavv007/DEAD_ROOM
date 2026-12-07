@@ -1,0 +1,15 @@
+{
+  "name": "onlyme-backend",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "OnlyMe call-signalling, invite, and token-issuance backend",
+  "main": "server.mjs",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node test/verify-firebase.test.mjs && node test/app.test.mjs && node test/fcm.test.mjs && node test/invites.test.mjs"
+  }
+}

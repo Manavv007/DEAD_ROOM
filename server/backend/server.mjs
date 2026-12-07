@@ -74,11 +74,14 @@ if (androidCertFingerprints.length === 0) {
 
 // Push is optional: without it the app still works, the callee just has to have
 // the app open and poll. Starting without it is therefore a warning, not fatal.
+const serviceAccountJson = process.env.FIREBASE_SERVICE_ACCOUNT_JSON || "";
 const serviceAccountFile = process.env.FIREBASE_SERVICE_ACCOUNT_FILE || "";
 let fcm = null;
-if (serviceAccountFile) {
+if (serviceAccountJson || serviceAccountFile) {
   try {
-    fcm = await FcmSender.fromFile(serviceAccountFile);
+    fcm = serviceAccountJson
+      ? new FcmSender({ serviceAccount: JSON.parse(serviceAccountJson) })
+      : await FcmSender.fromFile(serviceAccountFile);
     console.log(`FCM ready for project ${fcm.projectId}`);
     if (fcm.projectId !== projectId) {
       console.warn(
@@ -90,7 +93,7 @@ if (serviceAccountFile) {
     console.error(`WARNING: FCM disabled - ${e.message}`);
   }
 } else {
-  console.warn("WARNING: FIREBASE_SERVICE_ACCOUNT_FILE unset - no ringing, callee must poll");
+  console.warn("WARNING: FIREBASE_SERVICE_ACCOUNT_JSON / FIREBASE_SERVICE_ACCOUNT_FILE unset - no ringing, callee must poll");
 }
 
 const app = createApp({
